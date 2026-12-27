@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local server for the CCDV-F practice exam site.
+"""Local server for the CCDV practice exam site.
 
 Serves the static site in this folder and exposes /api/sets, which returns
 every markdown source listed in quiz.config.json (files, or folders whose
@@ -51,6 +51,7 @@ def collect_files(config):
                 "mtime": os.path.getmtime(p),
                 "content": content,
                 "sets": source.get("sets", {}),
+                "track": source.get("track"),
             })
     return files, errors
 
@@ -99,7 +100,7 @@ def main():
     args = ap.parse_args()
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     url = f"http://localhost:{args.port}/"
-    print(f"CCDV-F practice exams running at {url}  (Ctrl+C to stop)")
+    print(f"CCDV practice exams running at {url}  (Ctrl+C to stop)")
     if args.open:
         webbrowser.open(url)
     try:

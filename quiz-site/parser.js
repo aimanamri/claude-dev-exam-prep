@@ -5,10 +5,10 @@
   const QID = /^\*\*([A-Z]{1,3})(\d{1,3})\.\*\*\s*(.*)$/;
   const OPT = /^\s*[-*]\s+([A-F])\.\s+(.*)$/;
   const INLINE_OPT = /^([A-F])\.\s+/;
-  const ANS = /^\s*(?:[-*]\s+)?\*\*([A-Z]{1,3})(\d{1,3})\s*(?:[–—-]\s*)?([A-F](?:\s*,\s*[A-F])*)\.?\*\*[.:]?\s*(.*)$/;
+  const ANS = /^\s*(?:[-*]\s+)?\*\*([A-Z]{1,3})(\d{1,3})\s*(?:[–—-]\s*)?([A-F](?:\s*[,+&]\s*[A-F])*)\.?\*\*[.:]?\s*(.*)$/;
   const HEADING = /^(#{1,6})\s+(.*)$/;
   const SET_HEAD = /^#{1,2}\s+SET\s+([A-Z]{1,3})\b\s*(.*)$/i;
-  const MODULE = /\bM([1-5])\b/;
+  const MODULE = /\b((?:M|C|D)(?:10|[1-9]))\b/; // module (M1–M9), course (C1–C10) or exam domain (D1–D8) code in a heading
   const CORE_TAG = /(^|\s)#core\b/i;
 
   function parseFrontmatter(text) {
@@ -78,7 +78,7 @@
           module = null;
         } else {
           const mm = text.match(MODULE);
-          if (mm) module = "M" + mm[1];
+          if (mm) module = mm[1];
         }
         lastHeading = text;
         continue;
@@ -88,7 +88,7 @@
       if (am) {
         finishQ(); finishAns();
         const key = am[1] + am[2];
-        ans = { letters: am[3].split(/\s*,\s*/), reasoning: am[4] || "" };
+        ans = { letters: am[3].split(/\s*[,+&]\s*/), reasoning: am[4] || "" };
         answers[key] = ans;
         continue;
       }
@@ -107,8 +107,8 @@
         const cells = line.split("|").map((c) => c.trim()).filter((c, idx, arr) => idx > 0 && idx < arr.length - 1);
         for (let c = 0; c + 1 < cells.length; c += 2) {
           const id = cells[c].match(/^([A-Z]{1,3}\d{1,3})$/);
-          const letters = cells[c + 1].match(/^[A-F](\s*,\s*[A-F])*$/);
-          if (id && letters) tableAnswers[id[1]] = cells[c + 1].split(/\s*,\s*/);
+          const letters = cells[c + 1].match(/^[A-F](\s*[,+&]\s*[A-F])*$/);
+          if (id && letters) tableAnswers[id[1]] = cells[c + 1].split(/\s*[,+&]\s*/);
         }
         continue;
       }
@@ -192,6 +192,7 @@
       return {
         key, prefix, title, file: file.file, fileName: file.name,
         code: String(ov.code || (single && meta.code) || prefix),
+        track: file.track || (single && meta.track) || null,
         description: ov.description || (single && meta.description) || "",
         minutes, shuffle: ov.shuffle || (single && meta.shuffle) || false,
         tags: (single && meta.tags) ? String(meta.tags).split(/\s*,\s*/) : [],

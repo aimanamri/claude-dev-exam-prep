@@ -1,4 +1,4 @@
-/* CCDV-F exam portal: distraction-free exam UI.
+/* CCDV exam portal: distraction-free exam UI.
    Light theme = default. [data-theme="dark"] = high-contrast dark mode.
    Text sizes use rem so the A− / A+ tools scale everything (set on <html>). */
 
@@ -127,6 +127,7 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus { outline: none; }
 .badge.ready { background: var(--sel-bg); color: var(--brand-ink); }
 .badge.progress { background: var(--flag-bg); color: var(--flag-ink); }
 .badge.done { background: var(--success-bg); color: var(--success-ink); }
+.badge.soon { background: var(--surface-2); color: var(--ink-2); }
 .code { font-family: var(--mono); font-size: .75rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
 .chip { display: inline-block; background: var(--surface-2); color: var(--ink-2); border-radius: 4px; padding: .05rem .45rem; font-size: .75rem; font-weight: 600; white-space: nowrap; }
 .chip.core { background: var(--sel-bg); color: var(--brand-ink); }
@@ -164,12 +165,23 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus { outline: none; }
 .notice.info { border-color: var(--success-ink); background: var(--success-bg); }
 .notice.error { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); display: block; }
 .notice.resume { border-left: 4px solid var(--flag-fill); }
+.notice.update { border-left: 4px solid var(--brand); }
+/* exam track picker (CCDV-F / CCDV-P) */
+.tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem; }
+.track-btn { appearance: none; text-align: left; display: grid; gap: .1rem; padding: .85rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--canvas); color: var(--ink); font: inherit; cursor: pointer; position: relative; }
+.track-btn:hover { border-color: var(--brand); }
+.track-btn[aria-pressed="true"] { border: 2px solid var(--brand); padding: calc(.85rem - 1px) calc(1.1rem - 1px); background: var(--sel-bg); }
+.track-btn[aria-pressed="true"]::after { content: "Selected"; position: absolute; top: .7rem; right: .9rem; font-size: .6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--brand-ink); }
+.track-code { font-family: var(--mono); font-size: .75rem; font-weight: 700; color: var(--brand-ink); letter-spacing: .04em; }
+.track-name { font-size: 1.125rem; font-weight: 800; }
+.track-busy { font-size: .75rem; font-weight: 700; color: var(--flag-ink); }
 .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: .75rem; }
 .sec-head p { margin: .2rem 0 0; color: var(--muted); font-size: .875rem; }
 .group-label { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 1.25rem 0 .6rem; }
 .exam-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(18.5rem, 1fr)); gap: 1rem; list-style: none; margin: 0; padding: 0; }
 .exam-card { background: var(--canvas); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .65rem; height: 100%; }
 .exam-card.is-progress { border-color: var(--flag-fill); border-width: 2px; }
+.exam-card.is-soon { border-style: dashed; background: var(--surface); }
 .card-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
 .exam-card p { margin: 0; color: var(--muted); font-size: .875rem; }
 .facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: .25rem 1.25rem; margin: 0; }
