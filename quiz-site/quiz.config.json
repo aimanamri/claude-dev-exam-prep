@@ -1,28 +1,126 @@
 {
-  "examName": "Claude Certified Developer – Foundations (CCDV-F)",
+  "examName": "Claude Certified Developer (CCDV)",
   "passPercent": 80,
   "defaultSecondsPerQuestion": 75,
-  "randomMock": { "questions": 40, "minutes": 60 },
+  "randomMock": {
+    "questions": 40,
+    "minutes": 60
+  },
+  "moduleNames": {
+    "M1": "Foundations",
+    "M2": "Prompting, Agents & Tool Use",
+    "M3": "Claude Code, MCP & Integration",
+    "M4": "Production Engineering, Evals & Security",
+    "M5": "Accelerators & IP Contribution",
+    "D1": "Advanced Agent Architecture and Orchestration",
+    "D2": "Production Integration, Reliability, and Knowledge Grounding",
+    "D3": "Observability and Production Monitoring",
+    "D4": "Advanced Debugging and Incident Response",
+    "D5": "Evaluation Engineering and Quality Assurance",
+    "D6": "Cost and Latency Optimization at Scale",
+    "D7": "Runtime Guardrails and Production Security",
+    "D8": "Agent Fleet Operations for Software Delivery"
+  },
+  "tracks": {
+    "F": {
+      "code": "CCDV-F",
+      "name": "Foundations",
+      "fullName": "Claude Certified Developer – Foundations",
+      "placeholders": []
+    },
+    "P": {
+      "code": "CCDV-P",
+      "name": "Professional",
+      "fullName": "Claude Certified Developer – Professional",
+      "randomMock": {
+        "questions": 70,
+        "minutes": 120
+      },
+      "noticeTitle": "Follows exam guide v1.0 (November 2026)",
+      "notice": "The Professional exam assumes that you know the Foundations content. Mock exam 1 uses the exam format: 70 questions in 120 minutes, with some multiple-response items.",
+      "placeholders": [
+        {
+          "code": "M2",
+          "title": "Mock exam 2",
+          "questions": 70,
+          "minutes": 120,
+          "description": "A second full exam with new scenarios for all 8 domains."
+        }
+      ]
+    }
+  },
   "sources": [
     {
       "path": "../03-practice-exams.md",
       "sets": {
-        "A": { "title": "Set A · Standard", "secondsPerQuestion": 60,
-               "modules": { "M2": "1-11", "M3": "12-19", "M4": "20-25", "M5": "26-30", "M1": "31-34" } },
-        "B": { "title": "Set B · Standard", "secondsPerQuestion": 60,
-               "modules": { "M2": "1-11", "M3": "12-19", "M4": "20-25", "M5": "26-30", "M1": "31-34" } },
-        "C": { "title": "Set C · Advanced", "secondsPerQuestion": 90,
-               "modules": { "M1": "1-4", "M2": "5-13", "M3": "14-20", "M4": "21-26", "M5": "27-30" } },
-        "D": { "title": "Set D · Advanced", "secondsPerQuestion": 90,
-               "modules": { "M1": "1-4", "M2": "5-13", "M3": "14-20", "M4": "21-26", "M5": "27-30" } }
-      }
+        "A": {
+          "title": "Set A · Standard",
+          "secondsPerQuestion": 60,
+          "modules": {
+            "M2": "1-11",
+            "M3": "12-19",
+            "M4": "20-25",
+            "M5": "26-30",
+            "M1": "31-34"
+          }
+        },
+        "B": {
+          "title": "Set B · Standard",
+          "secondsPerQuestion": 60,
+          "modules": {
+            "M2": "1-11",
+            "M3": "12-19",
+            "M4": "20-25",
+            "M5": "26-30",
+            "M1": "31-34"
+          }
+        },
+        "C": {
+          "title": "Set C · Advanced",
+          "secondsPerQuestion": 90,
+          "modules": {
+            "M1": "1-4",
+            "M2": "5-13",
+            "M3": "14-20",
+            "M4": "21-26",
+            "M5": "27-30"
+          }
+        },
+        "D": {
+          "title": "Set D · Advanced",
+          "secondsPerQuestion": 90,
+          "modules": {
+            "M1": "1-4",
+            "M2": "5-13",
+            "M3": "14-20",
+            "M4": "21-26",
+            "M5": "27-30"
+          }
+        }
+      },
+      "track": "F"
     },
     {
       "path": "../00-mso-foundations-notes.md",
       "sets": {
-        "F": { "title": "M1 Mini Set", "code": "M1", "secondsPerQuestion": 60, "modules": { "M1": "1-10" } }
-      }
+        "F": {
+          "title": "M1 Mini Set",
+          "code": "M1",
+          "secondsPerQuestion": 60,
+          "modules": {
+            "M1": "1-10"
+          }
+        }
+      },
+      "track": "F"
     },
-    { "path": "sets" }
+    {
+      "path": "sets",
+      "track": "F"
+    },
+    {
+      "path": "sets/professional",
+      "track": "P"
+    }
   ]
 }

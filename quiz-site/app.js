@@ -1,29 +1,31 @@
-// CCDV-F exam portal. No build step, no dependencies.
+// CCDV exam portal (Claude Certified Developer: Foundations + Professional tracks). No build step, no dependencies.
 // Logic (loading, attempts, timer, grading, storage) is unchanged from v1; the UI layer below is
 // a distraction-free exam-delivery design: dashboard → briefing → exam → score report.
 (function () {
   "use strict";
 
-  const LS = { attempt: "ccdvf.attempt.v1", history: "ccdvf.history.v1", prefs: "ccdvf.prefs.v1" };
+  // Prefs are shared; each exam track keeps its own in-progress attempt and history.
+  // The Foundations keys (ccdvf.*) are the original ones, so saved progress stays valid.
+  const PREFS_KEY = "ccdvf.prefs.v1";
+  const keysFor = (t) => ({ attempt: `ccdv${String(t).toLowerCase()}.attempt.v1`, history: `ccdv${String(t).toLowerCase()}.history.v1` });
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full or blocked */ } },
     del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
   };
-  const MODULE_NAMES = {
-    M1: "Foundations", M2: "Prompting, Agents & Tool Use", M3: "Claude Code, MCP & Integration",
-    M4: "Production Engineering, Evals & Security", M5: "Accelerators & IP Contribution",
-  };
+  const modName = (m) => ((DATA.config && DATA.config.moduleNames) || {})[m] || "";
+  const sortMods = (arr) => arr.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   const FONT_STEPS = [0.875, 1, 1.125, 1.25, 1.375];
 
   const $app = document.getElementById("app");
   let DATA = { config: {}, sets: [], byKey: {}, q: {}, errors: [] };
-  let attempt = store.get(LS.attempt, null);
   let prefs = Object.assign({
-    mode: "exam", shuffleQ: false, shuffleO: false,
+    track: "F", mode: "exam", shuffleQ: false, shuffleO: false,
     theme: null, fontStep: 1, timerHidden: false, split: false, splitPct: 50,
     candidate: "", candidateId: "",
-  }, store.get(LS.prefs, {}));
+  }, store.get(PREFS_KEY, {}));
+  let LS = keysFor(prefs.track);
+  let attempt = store.get(LS.attempt, null);
   if (!prefs.candidateId) { prefs.candidateId = "CCD-" + String(Math.floor(100000 + Math.random() * 900000)); savePrefs(); }
   if (!prefs.theme) prefs.theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
@@ -81,13 +83,17 @@
   const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
   const history = () => store.get(LS.history, []);
   const persist = () => { if (attempt) { store.set(LS.attempt, attempt); lastSave = Date.now(); } };
-  function savePrefs() { store.set(LS.prefs, prefs); }
+  function savePrefs() { store.set(PREFS_KEY, prefs); }
   function setHash(h) { try { window.history.replaceState(null, "", h || window.location.pathname + window.location.search); } catch (e) { /* file:// etc. */ } }
   const answeredCount = () => attempt.qkeys.filter((k) => (attempt.answers[k] || []).length).length;
   const passPct = () => DATA.config.passPercent || 80;
   const candidateName = () => prefs.candidate || "Candidate";
   const initials = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "C";
-  const examCode = (s) => "CCDVF-" + (s.code || s.prefix);
+  const examCode = (s) => "CCDV" + (s.track || prefs.track) + "-" + (s.code || s.prefix);
+  const trackCfg = (t) => (((DATA.config || {}).tracks || {})[t || prefs.track]) || { code: "CCDV-" + (t || prefs.track), name: t || prefs.track, fullName: "", placeholders: [] };
+  const trackIds = () => Object.keys((DATA.config || {}).tracks || { F: 1, P: 1 });
+  const trackSets = () => DATA.sets.filter((s) => (s.track || "F") === prefs.track);
+  const trackPool = () => Object.keys(DATA.q).filter((k) => (DATA.q[k].track || "F") === prefs.track);
 
   const ICON = {
     logo: `<img class="logo" src="icons/icon-192.png" alt="" width="32" height="32">`,
@@ -141,7 +147,7 @@
     const sets = [];
     (j.files || []).forEach((f) => { try { sets.push(...QuizParser.parseFile(f)); } catch (e) { (j.errors = j.errors || []).push(`${f.file}: ${e.message}`); } });
     const q = {}, byKey = {};
-    sets.forEach((s) => { byKey[s.key] = s; s.questions.forEach((qq) => { q[s.key + "::" + qq.id] = Object.assign({ setKey: s.key, setTitle: s.title }, qq); }); });
+    sets.forEach((s) => { byKey[s.key] = s; s.questions.forEach((qq) => { q[s.key + "::" + qq.id] = Object.assign({ setKey: s.key, setTitle: s.title, track: s.track || "F" }, qq); }); });
     DATA = { config: j.config || {}, sets, byKey, q, errors: j.errors || [] };
     if (attempt) {
       attempt.qkeys = attempt.qkeys.filter((k) => DATA.q[k]); // drop questions removed since
@@ -187,14 +193,14 @@
     }, extra || {}));
   }
   function randomSpec() {
-    const rm = DATA.config.randomMock || { questions: 40, minutes: 60 };
-    const n = Math.min(rm.questions, Object.keys(DATA.q).length);
+    const rm = trackCfg().randomMock || DATA.config.randomMock || { questions: 40, minutes: 60 };
+    const n = Math.min(rm.questions, trackPool().length);
     return { n, minutes: Math.round((rm.minutes * n) / rm.questions) };
   }
   function startRandom() {
     const { n, minutes } = randomSpec();
-    const all = shuffle(Object.keys(DATA.q));
-    startAttempt({ title: `Random mock · ${n} Q from all sets`, code: "CCDVF-RND", kind: "random", qkeys: all.slice(0, n),
+    const all = shuffle(trackPool());
+    startAttempt({ title: `Random mock · ${n} Q · ${trackCfg().name}`, code: `CCDV${prefs.track}-RND`, kind: "random", qkeys: all.slice(0, n),
       minutes, shuffleO: prefs.shuffleO, shuffleQ: false });
   }
   function startTicker() {
@@ -275,7 +281,7 @@
     try { localStorage.setItem("ccdvf.__t", "1"); storageOk = localStorage.getItem("ccdvf.__t") === "1"; localStorage.removeItem("ccdvf.__t"); } catch (e) { /* blocked */ }
     const totalQ = Object.keys(DATA.q).length;
     return [
-      { ok: totalQ > 0, label: "Question bank", detail: `${totalQ} questions in ${DATA.sets.length} exams loaded from ${DATA_SOURCE === "sets.json" ? "the hosted bundle" : "the local server (live markdown)"}.` },
+      { ok: totalQ > 0, label: "Question bank", detail: `${totalQ} questions in ${DATA.sets.length} sets (all tracks) loaded from ${DATA_SOURCE === "sets.json" ? "the hosted bundle" : "the local server (live markdown)"}.` },
       { ok: storageOk, label: "Progress storage", detail: storageOk ? "Browser storage works: progress, pauses and scores are saved on this device." : "Browser storage is blocked (private window?). Exams still run, but progress won't be saved." },
       { ok: true, label: "Exam timer", detail: "Uses your device clock. Pausing stops it; closing the tab pauses the exam." },
       { ok: !DATA.errors.length, label: "Content check", detail: DATA.errors.length ? `${DATA.errors.length} source error(s): see the notice on the dashboard.` : "All sources parsed without errors." },
@@ -287,7 +293,7 @@
   function ubar(extra) {
     const ready = sysReady();
     return `<header class="ubar"><div class="ubar-inner">
-      <a class="brand" href="#" data-action="home" aria-label="CCDV-F Exam Portal, dashboard">${ICON.logo}<span><b>CCDV-F</b> Exam Portal</span></a>
+      <a class="brand" href="#" data-action="home" aria-label="CCDV Exam Portal, dashboard">${ICON.logo}<span><b>CCDV</b> Exam Portal</span></a>
       <div class="ubar-right">
         ${extra || ""}
         <button class="sys-pill ${ready ? "" : "warn"}" id="btn-sys" data-action="syscheck" aria-haspopup="dialog"><span class="dot" aria-hidden="true"></span><span class="lbl">${ready ? "System ready" : "Check system"}</span><span class="sr-only">${ready ? "" : "Some checks need attention"}: open system check</span></button>
@@ -304,7 +310,8 @@
     if (modal.type === "help") {
       wide = true; title = "Help";
       body = `<h3>How it works</h3>
-        <ul><li>Pick an exam on the dashboard, review the briefing and delivery settings, then begin.</li>
+        <ul><li>Choose your track at the top of the dashboard: <b>Foundations (CCDV-F)</b> or <b>Professional (CCDV-P)</b>. Each track keeps its own progress and history.</li>
+        <li>Pick an exam, review the briefing and delivery settings, then begin.</li>
         <li><b>Exam mode</b> shows answers and reasoning only after you submit. <b>Practice mode</b> lets you check each answer as you go. Both are timed and marked.</li>
         <li>Use <b>Flag for review</b> and the <b>Navigator</b> to come back to questions. Unanswered questions score zero.</li>
         <li>Pausing stops the timer and hides the question. Progress is saved in this browser, so you can close the tab and resume.</li></ul>
@@ -365,7 +372,7 @@
             <p class="muted" style="margin:0">Please read before relying on this site for exam preparation.</p></div>
           <div class="brief-body prose">
             <section aria-labelledby="d1"><h2 id="d1">Unofficial study tool</h2>
-              <p>This is an independent, community-made practice tool for the Claude Certified Developer – Foundations (CCDV-F) certification.
+              <p>This is an independent, community-made practice tool for the Claude Certified Developer certifications: Foundations (CCDV-F) and Professional (CCDV-P).
               It is <b>not affiliated with, endorsed by, sponsored by, or connected to Anthropic, PBC, Pearson, Pearson VUE, or any certification or testing body</b>.
               It is not an official exam, practice test, or exam simulator, and it does not use or reproduce real exam questions.</p></section>
             <section aria-labelledby="d2"><h2 id="d2">Trademarks</h2>
@@ -377,6 +384,9 @@
               Model IDs, prices, limits, beta headers and product behavior change often. <b>Always check the official documentation</b> at
               <a href="https://platform.claude.com/docs" target="_blank" rel="noopener">platform.claude.com/docs<span class="sr-only"> (opens in a new tab)</span></a>
               and the official course before relying on any detail. The "target" percentage is a study benchmark, not an official passing score.</p></section>
+            <section aria-labelledby="d3b"><h2 id="d3b">Exam guide version</h2>
+              <p>The Professional sets follow the CCDV-P exam guide v1.0 (November 2026). The Foundations sets follow the course modules M1–M5, not the CCDV-F exam blueprint.
+              Cards marked "Coming soon" are plans, not content. Anthropic can change an exam guide without notice, so read the current guide before you register.</p></section>
             <section aria-labelledby="d4"><h2 id="d4">No guarantee of results</h2>
               <p>Scoring well here does not guarantee that you will pass any certification exam. The material is provided "as is", without warranty of any kind,
               and the author is not liable for any outcome of using it.</p></section>
@@ -400,9 +410,9 @@
     return { n: h.length, best: Math.max(...h.map((r) => r.result.percent)), last: h[0].result.percent };
   }
   function moduleBars(mods) {
-    return `<div class="mod-bars">${Object.keys(mods).sort().map((m) => {
+    return `<div class="mod-bars">${sortMods(Object.keys(mods)).map((m) => {
       const v = mods[m], pct = v.t ? Math.round((100 * v.c) / v.t) : 0;
-      return `<div class="mod-row"><div class="mod-name"><b>${m}</b> <span class="muted">${esc(MODULE_NAMES[m] || "")}</span></div>
+      return `<div class="mod-row"><div class="mod-name"><b>${m}</b> <span class="muted">${esc(modName(m))}</span></div>
         <div class="bar" role="img" aria-label="${m}: ${pct} percent"><div class="bar-fill ${pct >= passPct() ? "ok" : pct >= 60 ? "mid" : "bad"}" style="width:${pct}%"></div></div>
         <div class="mod-val">${v.c}/${v.t} · ${pct}%</div></div>`;
     }).join("")}</div>`;
@@ -411,13 +421,17 @@
   // ----- Candidate dashboard -----
   function renderHome(focusId) {
     const pass = passPct();
-    const totalQ = Object.keys(DATA.q).length;
+    const tc = trackCfg();
+    const pool = trackPool();
+    const totalQ = pool.length;
     const h = history();
     const agg = {};
     h.forEach((r) => Object.entries(r.result.modules).forEach(([m, v]) => { const a = (agg[m] = agg[m] || { c: 0, t: 0 }); a.c += v.c; a.t += v.t; }));
     const best = h.length ? Math.max(...h.map((r) => r.result.percent)) : null;
-    const mocks = DATA.sets.filter((s) => !s.file.startsWith("../"));
-    const pack = DATA.sets.filter((s) => s.file.startsWith("../"));
+    const sets = trackSets();
+    const mocks = sets.filter((s) => !s.file.startsWith("../"));
+    const pack = sets.filter((s) => s.file.startsWith("../"));
+    const planned = tc.placeholders || [];
 
     const card = (s) => {
       const st = setStats(s.key);
@@ -433,7 +447,7 @@
         ${s.description ? `<p>${inline(s.description)}</p>` : ""}
         <dl class="facts"><div><dt>Duration</dt><dd>${s.minutes || "?"} min</dd></div><div><dt>Questions</dt><dd>${s.questions.length}</dd></div>
           <div><dt>Format</dt><dd>${s.shuffle ? "Shuffled" : multi ? `${multi} multi` : "Single"}${core ? ` · ${core} core` : ""}</dd></div></dl>
-        <div class="chips" aria-label="Modules covered">${Object.keys(mods).sort().map((m) => `<span class="chip" title="${esc(MODULE_NAMES[m] || "")}">${m} · ${mods[m]}</span>`).join("")}</div>
+        <div class="chips" aria-label="Topics covered">${sortMods(Object.keys(mods)).map((m) => `<span class="chip" title="${esc(modName(m))}">${m} · ${mods[m]}</span>`).join("")}</div>
         ${s.warnings.length ? `<details class="warn-box"><summary>${s.warnings.length} question(s) skipped</summary><ul>${s.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}
         <div class="card-foot">
           <span class="muted">${st ? `Best <b class="${st.best >= pass ? "ok" : ""}">${st.best}%</b> · Last ${st.last}%` : "Not attempted"}</span>
@@ -441,52 +455,69 @@
             : `<button class="btn primary" id="go-${titleId}" data-action="brief" data-key="${esc(s.key)}" ${attempt ? 'disabled aria-describedby="busy-note"' : ""}>Launch exam</button>`}
         </div></article></li>`;
     };
+    const soonCard = (p, i) => {
+      const id = `t-soon-${prefs.track}-${i}`;
+      return `<li><article class="exam-card is-soon" aria-labelledby="${id}">
+        <div class="card-top"><span class="code">CCDV${esc(prefs.track)}-${esc(p.code || "")}</span><span class="badge soon">Coming soon</span></div>
+        <h3 id="${id}">${esc(p.title)}</h3>
+        ${p.description ? `<p>${inline(p.description)}</p>` : ""}
+        <dl class="facts"><div><dt>Duration</dt><dd>${p.minutes ? p.minutes + " min" : "TBA"}</dd></div><div><dt>Questions</dt><dd>${p.questions || "TBA"}</dd></div><div><dt>Status</dt><dd>Planned</dd></div></dl>
+        <div class="card-foot"><span class="muted">Planned</span><button class="btn" disabled>Not yet available</button></div></article></li>`;
+    };
     const rs = randomSpec();
-    const randomCard = `<li><article class="exam-card" aria-labelledby="t-random">
-      <div class="card-top"><span class="code">CCDVF-RND</span><span class="badge ready">Ready</span></div>
-      <h3 id="t-random">Random mock exam</h3><p>${rs.n} questions drawn at random from every set. A new paper each time.</p>
+    const randomCard = totalQ ? `<li><article class="exam-card" aria-labelledby="t-random">
+      <div class="card-top"><span class="code">CCDV${esc(prefs.track)}-RND</span><span class="badge ready">Ready</span></div>
+      <h3 id="t-random">Random mock exam</h3><p>${rs.n} questions drawn at random from all ${esc(tc.name)} sets. A new paper each time.</p>
       <dl class="facts"><div><dt>Duration</dt><dd>${rs.minutes} min</dd></div><div><dt>Questions</dt><dd>${rs.n}</dd></div><div><dt>Format</dt><dd>Mixed</dd></div></dl>
-      <div class="card-foot"><span class="muted">Pool of ${totalQ}</span><button class="btn primary" id="go-random" data-action="brief" data-key="__random" ${attempt || !totalQ ? 'disabled aria-describedby="busy-note"' : ""}>Launch exam</button></div></article></li>`;
+      <div class="card-foot"><span class="muted">Pool of ${trackPool().length}</span><button class="btn primary" id="go-random" data-action="brief" data-key="__random" ${attempt ? 'disabled aria-describedby="busy-note"' : ""}>Launch exam</button></div></article></li>` : "";
+    const otherBusy = (t) => t !== prefs.track && !!store.get(keysFor(t).attempt, null);
 
     paint(`<a class="skip" href="#main">Skip to content</a>${ubar()}
       <main class="dash" id="main" tabindex="-1">
         <section class="welcome" aria-labelledby="welcome-h">
-          <div><h1 id="welcome-h">Welcome, ${esc(candidateName())}</h1><p>${esc(DATA.config.examName || "")} · practice exam portal</p></div>
+          <div><h1 id="welcome-h">Welcome, ${esc(candidateName())}</h1><p>${esc(tc.fullName || DATA.config.examName || "")} · practice exam portal</p></div>
           <div class="stats">
-            <div class="stat"><b>${DATA.sets.length + 1}</b><span>Exams</span></div>
+            <div class="stat"><b>${sets.length + (totalQ ? 1 : 0)}</b><span>Exams</span></div>
             <div class="stat"><b>${totalQ}</b><span>Questions</span></div>
             <div class="stat"><b>${h.length}</b><span>Attempts</span></div>
             <div class="stat"><b>${best == null ? "—" : best + "%"}</b><span>Best score</span></div>
             <div class="stat"><b>${pass}%</b><span>Target</span></div>
           </div>
         </section>
+
+        <nav class="tracks" aria-label="Exam track">
+          ${trackIds().map((t) => { const c = trackCfg(t); return `<button type="button" class="track-btn" id="track-${t}" data-action="track" data-val="${t}" aria-pressed="${t === prefs.track}">
+            <span class="track-code">${esc(c.code)}</span><span class="track-name">${esc(c.name)}</span>${otherBusy(t) ? '<span class="track-busy">Exam paused</span>' : ""}</button>`; }).join("")}
+        </nav>
+        ${tc.notice ? `<div class="notice update" role="note"><div><b>${esc(tc.noticeTitle || "Exam information")}</b><div class="small">${esc(tc.notice)}</div></div></div>` : ""}
         ${notice ? `<div class="notice info" role="status">${esc(notice)}</div>` : ""}
         ${DATA.errors.length ? `<div class="notice error" role="alert">${DATA.errors.map(esc).join("<br>")}</div>` : ""}
         ${attempt ? `<div class="notice resume" role="region" aria-label="Exam in progress"><div><b>Exam in progress:</b> ${esc(attempt.title)} · ${answeredCount()}/${attempt.qkeys.length} answered · ${fmtTime(attempt.remainingMs)} left (paused)
-          <div class="small muted" id="busy-note">Finish or discard it to launch another exam.</div></div>
+          <div class="small muted" id="busy-note">Finish or discard it to launch another ${esc(tc.name)} exam.</div></div>
           <div class="row"><button class="btn primary" id="btn-resume-banner" data-action="resume">Resume exam</button><button class="btn" data-action="discard">Discard</button></div></div>` : ""}
 
         <section aria-labelledby="exams-h">
-          <div class="sec-head"><div><h2 id="exams-h">Your exams</h2><p>Launch opens the exam briefing, where you choose Exam or Practice mode.</p></div>
+          <div class="sec-head"><div><h2 id="exams-h">${esc(tc.name)} exams <span class="code">${esc(tc.code)}</span></h2><p>Launch opens the exam briefing, where you choose Exam or Practice mode.</p></div>
             ${DATA_SOURCE === "sets.json" ? "" : `<button class="btn small" id="btn-reload" data-action="reload">Reload sets</button>`}</div>
-          <h3 class="group-label">Mock exams &amp; drills</h3>
-          <ul class="exam-grid">${mocks.map(card).join("")}${randomCard}</ul>
-          ${pack.length ? `<h3 class="group-label">Study-pack practice sets</h3><ul class="exam-grid">${pack.map(card).join("")}</ul>` : ""}
+          ${mocks.length ? `<h3 class="group-label">Mock exams &amp; drills</h3><ul class="exam-grid">${mocks.map(card).join("")}${randomCard}</ul>` : ""}
+          ${pack.length ? `<h3 class="group-label">Study-pack practice sets</h3><ul class="exam-grid">${pack.map(card).join("")}${mocks.length ? "" : randomCard}</ul>` : ""}
+          ${planned.length ? `<h3 class="group-label">Planned</h3><ul class="exam-grid">${planned.map(soonCard).join("")}</ul>` : ""}
+          ${!sets.length && !planned.length ? `<p class="muted">No exams in this track yet.</p>` : ""}
         </section>
 
         ${h.length ? `<div class="two-col">
-          <section class="panel" aria-labelledby="perf-h"><h2 id="perf-h">Module accuracy</h2>${moduleBars(agg)}</section>
-          <section class="panel" aria-labelledby="hist-h"><h2 id="hist-h">Recent attempts</h2><div class="table-wrap"><table class="hist">
+          <section class="panel" aria-labelledby="perf-h"><h2 id="perf-h">Topic accuracy · ${esc(tc.code)}</h2>${moduleBars(agg)}</section>
+          <section class="panel" aria-labelledby="hist-h"><h2 id="hist-h">Recent attempts · ${esc(tc.code)}</h2><div class="table-wrap"><table class="hist">
             <thead><tr><th scope="col">Date</th><th scope="col">Exam</th><th scope="col">Score</th><th scope="col">Time</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>
             ${h.slice(0, 10).map((r, i) => `<tr><td>${fmtDate(r.finishedAt)}</td><td>${esc(r.title)} <span class="muted small">(${r.mode})</span></td>
               <td><b class="${r.result.percent >= pass ? "ok" : "bad"}">${r.result.percent}%</b> <span class="muted">${r.result.correct}/${r.result.total}</span></td>
               <td>${fmtTime(r.durationMs - r.remainingMs)}${r.timeUp ? ' <span title="Time ran out">⏰</span>' : ""}</td>
               <td><button class="btn small" id="rv-${i}" data-action="view-result" data-idx="${i}" aria-label="Review ${esc(r.title)}, ${fmtDate(r.finishedAt)}">Review</button></td></tr>`).join("")}
             </tbody></table></div>
-            <div class="row end" style="margin-top:.75rem"><button class="btn small ghost" data-action="clear-history">Clear history</button></div></section>
+            <div class="row end" style="margin-top:.75rem"><button class="btn small ghost" data-action="clear-history">Clear ${esc(tc.name)} history</button></div></section>
         </div>` : ""}
 
-        <footer class="dash-foot">Progress and scores are saved in this browser only. Unofficial study tool, not affiliated with or endorsed by Anthropic or Pearson.
+        <footer class="dash-foot">Progress and scores are saved in this browser only, separately for each track. Unofficial study tool, not affiliated with or endorsed by Anthropic or Pearson.
           <div class="row" style="margin-top:.35rem"><a href="#disclaimer" data-action="disclaimer">Disclaimer</a><span aria-hidden="true">·</span>
           <button class="btn small ghost" data-action="help">Help &amp; keyboard shortcuts</button><span aria-hidden="true">·</span>
           <a href="https://github.com/aimanamri/claude-dev-exam-prep" target="_blank" rel="noopener">Source on GitHub<span class="sr-only"> (opens in a new tab)</span></a></div></footer>
@@ -508,9 +539,9 @@
       <main class="brief" id="main" tabindex="-1">
         <p><a href="#" data-action="home" class="small">← Back to exams</a></p>
         <div class="brief-card">
-          <div class="brief-head"><span class="code">${isRandom ? "CCDVF-RND" : esc(examCode(s))}</span>
+          <div class="brief-head"><span class="code">${isRandom ? `CCDV${esc(prefs.track)}-RND` : esc(examCode(s))}</span>
             <h1 id="brief-h" tabindex="-1">${isRandom ? "Random mock exam" : esc(s.title)}</h1>
-            ${!isRandom && s.description ? `<p class="muted">${inline(s.description)}</p>` : isRandom ? `<p class="muted">${n} questions drawn at random from all ${DATA.sets.length} sets.</p>` : ""}
+            ${!isRandom && s.description ? `<p class="muted">${inline(s.description)}</p>` : isRandom ? `<p class="muted">${n} questions drawn at random from all ${esc(trackCfg().name)} sets.</p>` : ""}
             <dl class="facts"><div><dt>Questions</dt><dd>${n}</dd></div><div><dt>Time limit</dt><dd>${minutes} min</dd></div>
               <div><dt>Item types</dt><dd>${multi == null ? "Mixed" : multi ? `Single + ${multi} multi` : "Single answer"}</dd></div><div><dt>Target</dt><dd>${passPct()}%</dd></div></dl>
           </div>
@@ -555,7 +586,7 @@
     const flagged = !!attempt.flags[k];
     const hls = (attempt.highlights || {})[k] || [];
     const warn = attempt.remainingMs < 5 * 60000;
-    const sectionName = `${q.module} · ${MODULE_NAMES[q.module] || "Section"}`;
+    const sectionName = `${q.module} · ${modName(q.module) || "Section"}`;
     const inputType = q.multi ? "checkbox" : "radio";
 
     const opts = order.map((L, i) => {
@@ -725,7 +756,7 @@
             </div>
           </div>
         </section>
-        <section class="panel" aria-labelledby="mod-h"><h2 id="mod-h">Performance by module</h2>${moduleBars(res.modules)}</section>
+        <section class="panel" aria-labelledby="mod-h"><h2 id="mod-h">Performance by topic</h2>${moduleBars(res.modules)}</section>
         <section class="panel" aria-labelledby="rev-h">
           <div class="review-head"><h2 id="rev-h">Answers &amp; reasoning</h2>
             <div class="seg" role="group" aria-label="Filter questions">${["all", "incorrect", "correct", "unanswered", "flagged", "core"].filter((f) => f === "all" || count(f)).map((f) => `<button type="button" id="rf-${f}" data-action="rfilter" data-val="${f}" aria-pressed="${resultFilter === f}">${f[0].toUpperCase() + f.slice(1)} (${count(f)})</button>`).join("")}</div></div>
@@ -769,6 +800,17 @@
     attempt.current = Math.max(0, Math.min(attempt.qkeys.length - 1, i));
     view = "exam"; drawerOpen = false; persist(); render("q-main"); window.scrollTo(0, 0);
   }
+  function switchTrack(t) {
+    if (!t || t === prefs.track) return;
+    if (attempt) { if (attempt.status === "running") tick(); stopTicker(); if (attempt) { attempt.status = "paused"; persist(); } }
+    prefs.track = t; savePrefs(); LS = keysFor(t);
+    attempt = store.get(LS.attempt, null);
+    if (attempt) {
+      attempt.qkeys = attempt.qkeys.filter((k) => DATA.q[k]);
+      if (!attempt.qkeys.length) { attempt = null; store.del(LS.attempt); } else attempt.status = "paused";
+    }
+    resultRec = null; view = "home"; render("track-" + t);
+  }
   function closeModal() {
     const back = modal && modal.returnFocus; modal = null; pendingConfirm = null; render(back);
   }
@@ -785,6 +827,7 @@
     switch (a) {
       case "home": setHash(""); stopTicker(); if (attempt && attempt.status === "running") { attempt.status = "paused"; persist(); } view = "home"; modal = null; drawerOpen = false; return render("main");
       case "brief": briefKey = el.dataset.key; view = "brief"; return render();
+      case "track": return switchTrack(el.dataset.val);
       case "disclaimer": modal = null; view = "disclaimer"; setHash("#disclaimer"); render(); return window.scrollTo(0, 0);
       case "begin": return briefKey === "__random" ? startRandom() : startSet(briefKey);
       case "reload": notice = "Sets reloaded from the markdown files."; return load();
