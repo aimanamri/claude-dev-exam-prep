@@ -85,6 +85,7 @@ Select the track at the top of the dashboard. Each track keeps its own progress 
 - **Two modes:** Exam mode (answers and reasoning at the end) or Practice mode (check each answer as you go).
 - **Accessibility:** A−/A+ text size, a high-contrast dark mode, a highlighter, a resizable split view, full keyboard control (<kbd>A</kbd>–<kbd>E</kbd>, <kbd>←</kbd>/<kbd>→</kbd>, <kbd>F</kbd> flag, <kbd>N</kbd> navigator, <kbd>P</kbd> pause), and WCAG AA contrast in both themes.
 - **Score report:** a per-module breakdown, reasoning for every answer, retake, and "retry missed".
+- **Study notes:** **Notes** in the top bar opens the notes for both tracks. Each section starts closed, so you can test your recall first.
 - **Installable and offline:** add it to your home screen or desktop (Chrome's install icon, or **Share → Add to Home Screen** on iPhone) and it keeps working without a connection.
 - **Private:** progress and history stay in your browser's `localStorage`. There are no accounts and no tracking.
 

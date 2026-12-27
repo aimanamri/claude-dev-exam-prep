@@ -3,7 +3,7 @@
 
 Serves the static site in this folder and exposes /api/sets, which returns
 every markdown source listed in quiz.config.json (files, or folders whose
-*.md files are all included). Drop a new set into ./sets/ and reload the page.
+*.md files are all included). /notes.json returns the study notes. Drop a new set into ./sets/ and reload the page.
 
 Usage:  python3 server.py [--port 8765] [--open]
 """
@@ -60,8 +60,28 @@ def build_payload():
     """The JSON body served at /api/sets (also written to sets.json by build_static.py)."""
     config = load_config()
     files, errors = collect_files(config)
-    return {"config": {k: v for k, v in config.items() if k != "sources"},
+    return {"config": {k: v for k, v in config.items() if k not in ("sources", "notes")},
             "files": files, "errors": errors}
+
+
+def build_notes() -> dict:
+    """The JSON body served at /notes.json (also written to notes.json by build_static.py).
+
+    A note can have an "until" heading: the text from that heading to the end is not included.
+    """
+    notes = []
+    for note in load_config().get("notes", []):
+        path = os.path.normpath(os.path.join(ROOT, note["path"]))
+        with open(path, encoding="utf-8") as f:
+            content = f.read()
+        until = note.get("until")
+        if until:
+            if f"\n{until}" not in content:
+                raise ValueError(f'"until" heading not found in {note["path"]}: {until}')
+            content = content.split(f"\n{until}", 1)[0]
+        notes.append({**{k: note[k] for k in ("id", "track", "title", "description")},
+                      "file": os.path.basename(path), "content": content})
+    return {"notes": notes}
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -78,9 +98,10 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        if self.path.split("?")[0] == "/api/sets":
+        build = {"/api/sets": build_payload, "/notes.json": build_notes}.get(self.path.split("?")[0])
+        if build:
             try:
-                body, status = build_payload(), 200
+                body, status = build(), 200
             except Exception as e:  # surface config mistakes in the UI
                 body, status = {"files": [], "errors": [f"Config error: {e}"]}, 500
             data = json.dumps(body).encode("utf-8")

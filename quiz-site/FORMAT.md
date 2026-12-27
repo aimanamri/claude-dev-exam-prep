@@ -25,6 +25,10 @@ Each source has a `track` (`F` or `P`). The `tracks` block in the config sets th
 
 Files whose names start with `_` or `.` are ignored, so you can park drafts as `_draft.md`.
 
+## Notes pages
+
+`notes` in `quiz.config.json` lists the files that the **Notes** button opens. Each entry has `id` (used in the link `#notes/<id>`), `track` (`F` or `P`), `path`, `title` and `description`. Optional: `until`, a heading; the page leaves out that heading and all text after it. Each `##` heading in the file becomes a section that you can open and close.
+
 ## Add a set
 1. Ask Claude for a new set using the prompt below, or write one yourself.
 2. Save it as `sets/set-<ID>.md` (e.g. `sets/set-K.md`). For CCDV-P, save it in `sets/professional/`.

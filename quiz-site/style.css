@@ -232,6 +232,42 @@ fieldset.choice legend { font-weight: 700; margin-bottom: .5rem; padding: 0; fon
 .prose p { margin: 0; color: var(--ink-2); }
 kbd { font-family: var(--mono); font-size: .8em; border: 1px solid var(--control); border-bottom-width: 2px; border-radius: 4px; padding: 0 .35em; background: var(--canvas); color: var(--ink); }
 
+/* ---------- study notes ---------- */
+.nav-link { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: 0 .75rem; border-radius: var(--radius); color: var(--ink); font-size: .9375rem; font-weight: 700; text-decoration: none; }
+.nav-link:hover { background: var(--surface-2); }
+.nav-link[aria-current] { background: var(--sel-bg); color: var(--brand-ink); }
+.nav-link svg { width: 1.15rem; height: 1.15rem; flex: none; }
+.notes { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.notes > p { margin: 0; }
+.notes > section { margin-top: .5rem; }
+.notes > section > h2 { margin-bottom: .75rem; }
+.notes-head p { margin: .35rem 0 0; }
+.notes-tools { display: flex; gap: .5rem; }
+.notes .btn { min-height: 2.75rem; }
+.note-group { margin-top: 1rem; }
+.note-sec { scroll-margin-top: 8rem; background: var(--canvas); border: 1px solid var(--line); border-radius: var(--radius); }
+.note-sec > summary { display: flex; align-items: center; gap: .75rem; min-height: 3rem; padding: .7rem 1rem; cursor: pointer; list-style: none; }
+.note-sec > summary::-webkit-details-marker { display: none; }
+.note-sec > summary::before { content: ""; flex: none; width: .5rem; height: .5rem; border: solid var(--brand-ink); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.note-sec[open] > summary::before { transform: rotate(45deg); }
+.note-sec > summary:hover { background: var(--surface); }
+.note-sec > summary > * { font-size: 1.0625rem; min-width: 0; overflow-wrap: anywhere; }
+.note-sec[open] > summary { border-bottom: 1px solid var(--line); }
+.note-sec > .note-body { padding: 1rem; }
+.note-body { line-height: 1.65; overflow-wrap: break-word; }
+.note-body > :first-child { margin-top: 0; }
+.note-body > :last-child { margin-bottom: 0; }
+.note-body h3, .note-body h4, .note-body h5 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
+.note-body ul, .note-body ol { margin: 0 0 1rem; padding-left: 1.35rem; }
+.note-body li { margin: .3rem 0; }
+.note-body li > ul, .note-body li > ol { margin-bottom: 0; }
+.note-body blockquote { margin: 0 0 1rem; padding: .6rem .9rem; border-left: 3px solid var(--brand); background: var(--surface); }
+.note-body blockquote > :last-child { margin-bottom: 0; }
+.note-body .table-wrap { margin: 0 0 1rem; }
+.note-body table { border-collapse: collapse; width: 100%; font-size: .9375rem; }
+.note-body th, .note-body td { text-align: left; vertical-align: top; padding: .5rem .6rem; border: 1px solid var(--line); min-width: 5rem; }
+.note-body th { background: var(--surface); }
+
 /* ---------- exam delivery ---------- */
 body.in-exam { background: var(--canvas); }
 .exam { min-height: 100vh; display: flex; flex-direction: column; background: var(--canvas); }
