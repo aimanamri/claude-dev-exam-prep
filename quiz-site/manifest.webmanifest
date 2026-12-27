@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "CCDV-F Exam Portal",
-  "short_name": "CCDV-F",
-  "description": "Timed practice exams for the Claude Certified Developer – Foundations certification. Unofficial study tool.",
+  "name": "CCDV Exam Portal",
+  "short_name": "CCDV",
+  "description": "Timed practice exams for the Claude Certified Developer certifications. Unofficial study tool.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

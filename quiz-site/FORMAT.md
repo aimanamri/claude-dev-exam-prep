@@ -19,11 +19,15 @@ python3 quiz-site/build_static.py --out /tmp/site && python3 -m http.server 8766
 - `../00-mso-foundations-notes.md`: the M1 mini set (F1–F10)
 - `sets/`: **every `.md` file in this folder** (Sets E–H, the Must-Remember drill, and anything you add)
 
+- `sets/professional/`: every `.md` file for the CCDV-P track (Mock exam 1 and the Must-Remember drill)
+
+Each source has a `track` (`F` or `P`). The `tracks` block in the config sets the name, the notice, the random mock and the "Coming soon" cards of each track.
+
 Files whose names start with `_` or `.` are ignored, so you can park drafts as `_draft.md`.
 
 ## Add a set
 1. Ask Claude for a new set using the prompt below, or write one yourself.
-2. Save it as `sets/set-<ID>.md` (e.g. `sets/set-J.md`).
+2. Save it as `sets/set-<ID>.md` (e.g. `sets/set-K.md`). For CCDV-P, save it in `sets/professional/`.
 3. Press **↻ Reload sets** on the home page. Any question without a valid answer is skipped and listed on the set's card.
 
 ### File format
@@ -36,7 +40,7 @@ shuffle: always                   # optional: always shuffle questions and optio
 ---
 # SET J (mock exam 5)
 
-## M1 Foundations                 # any heading containing M1–M5 sets the module for the questions below it
+## M1 Foundations                 # a heading with M1–M5 (Foundations) or D1–D8 (Professional) sets the topic of the questions below it
 
 **J1.** Question stem. Add #core at the end to tag a repeated MUST-REMEMBER item.
 - A. Option text
