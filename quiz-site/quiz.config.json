@@ -49,6 +49,37 @@
       ]
     }
   },
+  "notes": [
+    {
+      "id": "recall",
+      "track": "F",
+      "path": "../02-commute-recall.md",
+      "title": "Recall cards",
+      "description": "Short facts for modules M2 to M5, with the numbers and headers to memorize."
+    },
+    {
+      "id": "m1",
+      "track": "F",
+      "path": "../00-mso-foundations-notes.md",
+      "until": "## Mini practice set",
+      "title": "M1 notes: Foundations",
+      "description": "Tokens, the context window, sampling, the model family, reasoning modes and the SDK."
+    },
+    {
+      "id": "full",
+      "track": "F",
+      "path": "../01-full-study-notes.md",
+      "title": "M2 to M5 notes",
+      "description": "Prompting, agents, tools, Claude Code, MCP, evals, security and deployment, with code and debug tables."
+    },
+    {
+      "id": "professional",
+      "track": "P",
+      "path": "../04-ccdv-p-blueprint-notes.md",
+      "title": "Professional blueprint notes",
+      "description": "The 8 exam domains: what the guide says, key facts and links to the official documentation."
+    }
+  ],
   "sources": [
     {
       "path": "../03-practice-exams.md",

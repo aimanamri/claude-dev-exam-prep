@@ -29,9 +29,12 @@
   if (!prefs.candidateId) { prefs.candidateId = "CCD-" + String(Math.floor(100000 + Math.random() * 900000)); savePrefs(); }
   if (!prefs.theme) prefs.theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
-  let view = "home";            // home | brief | exam | results
+  let view = "home";            // home | brief | exam | results | disclaimer | notes
   let briefKey = null;          // set key, or "__random"
   let resultRec = null;
+  let NOTES = null;             // notes.json, loaded when the notes are opened for the first time
+  let noteId = null;            // null = list of notes
+  let noteOpen = new Set();     // indexes of the open sections
   let resultFilter = "all";
   let navFilter = "all";
   let drawerOpen = false;
@@ -107,6 +110,7 @@
     eye: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
     back: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`,
     next: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`,
+    notes: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg>`,
     help: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>`,
   };
 
@@ -155,6 +159,7 @@
       else { if (attempt.status === "running") attempt.status = "paused"; attempt.current = Math.min(attempt.current, attempt.qkeys.length - 1); persist(); view = "exam"; }
     }
     if (window.location.hash === "#disclaimer" && view !== "exam") view = "disclaimer";
+    if (isNotesHash() && view !== "exam") return openNotes();
     render();
   }
 
@@ -296,6 +301,7 @@
       <a class="brand" href="#" data-action="home" aria-label="CCDV Exam Portal, dashboard">${ICON.logo}<span><b>CCDV</b> Exam Portal</span></a>
       <div class="ubar-right">
         ${extra || ""}
+        <a class="nav-link" id="btn-notes" href="#notes"${view === "notes" ? ' aria-current="page"' : ""}>${ICON.notes}Notes</a>
         <button class="sys-pill ${ready ? "" : "warn"}" id="btn-sys" data-action="syscheck" aria-haspopup="dialog"><span class="dot" aria-hidden="true"></span><span class="lbl">${ready ? "System ready" : "Check system"}</span><span class="sr-only">${ready ? "" : "Some checks need attention"}: open system check</span></button>
         <button class="icon-btn" id="btn-theme" data-action="toggle-theme" aria-pressed="${prefs.theme === "dark"}" aria-label="High-contrast dark mode" title="High-contrast dark mode">${ICON.contrast}</button>
         <button class="icon-btn" id="btn-help" data-action="help" aria-haspopup="dialog" aria-label="Help and keyboard shortcuts" title="Help">${ICON.help}</button>
@@ -314,6 +320,7 @@
         <li>Pick an exam, review the briefing and delivery settings, then begin.</li>
         <li><b>Exam mode</b> shows answers and reasoning only after you submit. <b>Practice mode</b> lets you check each answer as you go. Both are timed and marked.</li>
         <li>Use <b>Flag for review</b> and the <b>Navigator</b> to come back to questions. Unanswered questions score zero.</li>
+        <li><b>Notes</b> in the top bar opens the study notes. The sections start closed: say what you remember, then open the section to check.</li>
         <li>Pausing stops the timer and hides the question. Progress is saved in this browser, so you can close the tab and resume.</li></ul>
         <h3>Keyboard shortcuts (during an exam)</h3>
         <table class="kbd-table"><tbody>
@@ -359,6 +366,7 @@
     if (view === "brief" && briefKey) return renderBrief(focusId);
     if (view === "results" && resultRec) return renderResults(focusId);
     if (view === "disclaimer") return renderDisclaimer(focusId);
+    if (view === "notes") return renderNotes(focusId);
     view = "home"; renderHome(focusId);
   }
 
@@ -402,6 +410,51 @@
             <button class="btn primary" data-action="home">Back to exams</button></div>
         </article>
       </main>${modalHtml()}`, focusId || "disc-h");
+  }
+
+  // ----- Study notes (#notes = list, #notes/<id> = one file) -----
+  const isNotesHash = () => /^#notes(\/|$)/.test(window.location.hash);
+  async function openNotes() {
+    const id = window.location.hash.split("/")[1] || null;
+    if (id !== noteId) noteOpen = new Set();
+    noteId = id; view = "notes"; modal = null;
+    if (!NOTES) {
+      try {
+        const r = await fetch("notes.json", { cache: "no-store" });
+        if (r.ok) NOTES = await r.json();
+      } catch (e) { /* offline before the first visit, or an old server: renderNotes shows a message */ }
+      if (view !== "notes") return; // the user went to a different page during the download
+    }
+    render("notes-h"); window.scrollTo(0, 0);
+  }
+  const noteHref = (target) => {
+    const n = ((NOTES && NOTES.notes) || []).find((x) => x.file.replace(/\.md$/, "") === target.split("/").pop());
+    return n ? "#notes/" + n.id : null;
+  };
+  function renderNotes(focusId) {
+    const all = (NOTES && NOTES.notes) || [];
+    const note = all.find((n) => n.id === noteId);
+    const page = (body) => paint(`<a class="skip" href="#main">Skip to content</a>${ubar()}
+      <main class="notes" id="main" tabindex="-1">${body}
+        <footer class="dash-foot">Unofficial study notes. They can contain mistakes or go out of date, so check the official documentation. <a href="#disclaimer" data-action="disclaimer">Disclaimer</a></footer>
+      </main>${modalHtml()}`, focusId);
+    if (note) {
+      const doc = note.doc || (note.doc = StudyNotes.parse(note.content, noteHref));
+      return page(`<p><a href="#notes" class="small">← All notes</a></p>
+        <header class="notes-head"><span class="code">${esc(trackCfg(note.track).code)}</span><h1 id="notes-h" tabindex="-1">${esc(note.title)}</h1>
+          <p class="muted">Read a heading and say what you remember. Then open the section to check.</p></header>
+        <div class="notes-tools"><button class="btn" id="notes-show" data-action="notes-show">Show all</button><button class="btn" id="notes-hide" data-action="notes-hide">Hide all</button></div>
+        <div class="note-body">${doc.intro}</div>
+        ${doc.items.map((s, i) => s.group ? `<h2 class="note-group">${s.title}</h2>`
+          : `<details class="note-sec" data-sec="${i}"${noteOpen.has(i) ? " open" : ""}><summary id="sec-${i}"><h${s.level}>${s.title}</h${s.level}></summary><div class="note-body">${s.html}</div></details>`).join("")}`);
+    }
+    page(`<header class="notes-head"><h1 id="notes-h" tabindex="-1">Study notes</h1>
+        <p class="muted">Use these notes to revise and to test your recall before an exam.</p></header>
+      ${all.length ? trackIds().map((t) => { const c = trackCfg(t), mine = all.filter((n) => n.track === t);
+        return mine.length ? `<section aria-labelledby="nt-${t}"><h2 id="nt-${t}">${esc(c.name)} <span class="code">${esc(c.code)}</span></h2>
+          <ul class="exam-grid">${mine.map((n) => `<li class="exam-card"><h3>${esc(n.title)}</h3><p>${esc(n.description)}</p>
+            <div class="card-foot"><a class="btn primary" href="#notes/${esc(n.id)}">Open notes<span class="sr-only">: ${esc(n.title)}</span></a></div></li>`).join("")}</ul></section>` : ""; }).join("")
+        : `<div class="notice error" role="alert">Can't load the notes. Connect to the internet and reload the page. On your own computer, stop <code>server.py</code> and start it again.</div>`}`);
   }
 
   function setStats(key) {
@@ -826,6 +879,9 @@
     const k = attempt && attempt.qkeys[attempt.current];
     switch (a) {
       case "home": setHash(""); stopTicker(); if (attempt && attempt.status === "running") { attempt.status = "paused"; persist(); } view = "home"; modal = null; drawerOpen = false; return render("main");
+      case "notes-show": case "notes-hide":
+        document.querySelectorAll(".note-sec").forEach((d) => { d.open = a === "notes-show"; });
+        return;
       case "brief": briefKey = el.dataset.key; view = "brief"; return render();
       case "track": return switchTrack(el.dataset.val);
       case "disclaimer": modal = null; view = "disclaimer"; setHash("#disclaimer"); render(); return window.scrollTo(0, 0);
@@ -873,6 +929,12 @@
       case "clear-history": return confirmBox({ title: "Clear attempt history?", body: "<p>All scores and reviews saved in this browser will be deleted. This can't be undone.</p>", ok: "Delete history", danger: true }, () => { store.del(LS.history); render("main"); });
     }
   });
+
+  // Remember the open sections, because a theme change or a dialog draws the page again.
+  $app.addEventListener("toggle", (e) => {
+    if (!e.target.matches(".note-sec")) return;
+    noteOpen[e.target.open ? "add" : "delete"](Number(e.target.dataset.sec));
+  }, true); // "toggle" does not bubble
 
   $app.addEventListener("change", (e) => {
     const t = e.target;
@@ -987,6 +1049,9 @@
 
   window.addEventListener("hashchange", () => {
     if (window.location.hash === "#disclaimer" && view !== "exam" && DATA.sets.length) { modal = null; view = "disclaimer"; render(); window.scrollTo(0, 0); }
+    if (view === "exam" || !DATA.sets.length) return;
+    if (isNotesHash()) openNotes();
+    else if (!window.location.hash && view === "notes") { view = "home"; render("main"); } // browser Back button
   });
 
   applyPrefs();
