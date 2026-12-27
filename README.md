@@ -52,6 +52,7 @@ The CCDV-P exam assumes that you know the Foundations content.
 | **2** | Run the Professional **Must-Remember drill** |
 | **3** | Take **Mock exam 1** in Exam mode: 70 questions in 120 minutes |
 | **4** | Read the weak domains again, then use "Retry missed" |
+| **5** | Take **Mock exam 2**, then **Mock exam 3**. Do step 4 after each one |
 
 ## Practice exam site
 
@@ -74,10 +75,9 @@ Select the track at the top of the dashboard. Each track keeps its own progress 
 
 | Professional (CCDV-P) | Format |
 |---|---|
-| Mock exam 1 | 70 Q / 120 min, 8 domains with the weights of exam guide v1.0, 12 multiple-response items |
+| Mock exams 1–3 | 70 Q / 120 min each, 8 domains with the weights of exam guide v1.0, 12 multiple-response items in each |
 | Must-Remember drill | 35 short questions, always shuffled |
-| Random mock | 70 questions drawn from the 105 Professional questions |
-| Mock exam 2 | Planned |
+| Random mock | 70 questions drawn from the 245 Professional questions |
 
 **Features**
 - **Exam portal:** dashboard with exam cards and status badges, a briefing screen before each exam, and your module accuracy and attempt history.
