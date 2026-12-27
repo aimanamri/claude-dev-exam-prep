@@ -78,6 +78,62 @@
       "path": "../04-ccdv-p-blueprint-notes.md",
       "title": "Professional blueprint notes",
       "description": "The 8 exam domains: what the guide says, key facts and links to the official documentation."
+    },
+    {
+      "id": "p-d1",
+      "track": "P",
+      "path": "../ccdv-p-modules/d1-agent-architecture.md",
+      "title": "D1 notes: Agent architecture",
+      "description": "12 lessons: subagents, tool use, managed agents, context, skills and plugins."
+    },
+    {
+      "id": "p-d2",
+      "track": "P",
+      "path": "../ccdv-p-modules/d2-production-integration.md",
+      "title": "D2 notes: Production integration",
+      "description": "2 lessons: web search with citations, and Claude in the CI/CD pipeline."
+    },
+    {
+      "id": "p-d3",
+      "track": "P",
+      "path": "../ccdv-p-modules/d3-observability.md",
+      "title": "D3 notes: Observability",
+      "description": "3 lessons: records and retention, control bands, and spend."
+    },
+    {
+      "id": "p-d4",
+      "track": "P",
+      "path": "../ccdv-p-modules/d4-incident-response.md",
+      "title": "D4 notes: Incident response",
+      "description": "4 lessons: alert triage, escalations, and internal and customer postmortems."
+    },
+    {
+      "id": "p-d5",
+      "track": "P",
+      "path": "../ccdv-p-modules/d5-evaluation.md",
+      "title": "D5 notes: Evaluation",
+      "description": "3 lessons: tool definitions, evals in CI, and drift in production."
+    },
+    {
+      "id": "p-d6",
+      "track": "P",
+      "path": "../ccdv-p-modules/d6-cost-latency.md",
+      "title": "D6 notes: Cost and latency",
+      "description": "6 lessons: streaming, parallel tools, caching, model choice, thinking and effort."
+    },
+    {
+      "id": "p-d7",
+      "track": "P",
+      "path": "../ccdv-p-modules/d7-guardrails-security.md",
+      "title": "D7 notes: Guardrails and security",
+      "description": "9 lessons: MCP, hooks, approval gates, permission modes, connectors and Claude Tag."
+    },
+    {
+      "id": "p-d8",
+      "track": "P",
+      "path": "../ccdv-p-modules/d8-fleet-operations.md",
+      "title": "D8 notes: Fleet operations",
+      "description": "8 lessons: parallel sessions, feedback loops, PR review, schedules and governance."
     }
   ],
   "sources": [

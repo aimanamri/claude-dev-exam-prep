@@ -25,7 +25,7 @@ Pick the path that matches where you are.
 |---|---|
 | **Test myself now** | [Open the live exam site](https://aimanamri.github.io/claude-dev-exam-prep/): nothing to install |
 | **Learn the material** | [`00-mso-foundations-notes.md`](00-mso-foundations-notes.md), then [`01-full-study-notes.md`](01-full-study-notes.md) |
-| **Prepare for CCDV-P** | [`04-ccdv-p-blueprint-notes.md`](04-ccdv-p-blueprint-notes.md), then the **Professional** track on the exam site |
+| **Prepare for CCDV-P** | [`04-ccdv-p-blueprint-notes.md`](04-ccdv-p-blueprint-notes.md), the [module notes](ccdv-p-modules/), then the **Professional** track on the exam site |
 | **Revise on the move** | [`02-commute-recall.md`](02-commute-recall.md): short recall cards and number/header flash lists |
 | **See it applied** | [`helpdesk-project/`](helpdesk-project/00-README.md): one IT-helpdesk assistant built across every module |
 
@@ -48,7 +48,7 @@ The CCDV-P exam assumes that you know the Foundations content.
 
 | Step | Do this |
 |:-:|---|
-| **1** | Read the [blueprint notes](04-ccdv-p-blueprint-notes.md): exam facts, 8 domains, and links to the official documentation |
+| **1** | Read the [blueprint notes](04-ccdv-p-blueprint-notes.md): exam facts, 8 domains, and links to the official documentation. Then read the [module notes](ccdv-p-modules/), one file for each prep module |
 | **2** | Run the Professional **Must-Remember drill** |
 | **3** | Take **Mock exam 1** in Exam mode: 70 questions in 120 minutes |
 | **4** | Read the weak domains again, then use "Retry missed" |
@@ -129,6 +129,7 @@ One IT-helpdesk assistant, grown in stages from a single prompt to a governed mu
 ├── 02-commute-recall.md          recall cards
 ├── 03-practice-exams.md          Sets A–D with answers and reasoning
 ├── 04-ccdv-p-blueprint-notes.md  CCDV-P notes for the 8 exam domains
+├── ccdv-p-modules/               CCDV-P notes for each prep module, lesson by lesson
 ├── helpdesk-project/             worked IT-helpdesk assistant, one file per stage
 ├── quiz-site/                    timed exam site / PWA (server.py, static build, sets/, icons/)
 ├── prompts/                      prompt used to build the sibling Architect pack
