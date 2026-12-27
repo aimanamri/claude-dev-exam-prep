@@ -16,7 +16,7 @@ Index for the **Claude Certified Developer** study pack: Foundations (CCDV-F) an
 |---|---|
 | [[claude-dev-exam-prep/04-ccdv-p-blueprint-notes\|CCDV-P blueprint notes]] | Exam facts, the 8 domains with weights, key facts and official links (guide v1.0, November 2026) |
 | [[claude-dev-exam-prep/ccdv-p-modules/d1-agent-architecture\|D1]] · [[claude-dev-exam-prep/ccdv-p-modules/d2-production-integration\|D2]] · [[claude-dev-exam-prep/ccdv-p-modules/d3-observability\|D3]] · [[claude-dev-exam-prep/ccdv-p-modules/d4-incident-response\|D4]] · [[claude-dev-exam-prep/ccdv-p-modules/d5-evaluation\|D5]] · [[claude-dev-exam-prep/ccdv-p-modules/d6-cost-latency\|D6]] · [[claude-dev-exam-prep/ccdv-p-modules/d7-guardrails-security\|D7]] · [[claude-dev-exam-prep/ccdv-p-modules/d8-fleet-operations\|D8]] | CCDV-P module notes: each lesson of the 8 prep modules, with recall questions |
-| [Mock exam 1 and drill](https://aimanamri.github.io/claude-dev-exam-prep/) | Select the **Professional** track on the exam site |
+| [Mock exams 1 to 3 and drill](https://aimanamri.github.io/claude-dev-exam-prep/) | Select the **Professional** track on the exam site |
 
 ## Project walkthrough: IT helpdesk assistant
 | # | Note |

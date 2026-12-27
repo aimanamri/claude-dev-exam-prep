@@ -37,16 +37,8 @@
         "minutes": 120
       },
       "noticeTitle": "Follows exam guide v1.0 (November 2026)",
-      "notice": "The Professional exam assumes that you know the Foundations content. Mock exam 1 uses the exam format: 70 questions in 120 minutes, with some multiple-response items.",
-      "placeholders": [
-        {
-          "code": "M2",
-          "title": "Mock exam 2",
-          "questions": 70,
-          "minutes": 120,
-          "description": "A second full exam with new scenarios for all 8 domains."
-        }
-      ]
+      "notice": "The Professional exam assumes that you know the Foundations content. Mock exams 1 to 3 use the exam format: 70 questions in 120 minutes, with some multiple-response items.",
+      "placeholders": []
     }
   },
   "notes": [

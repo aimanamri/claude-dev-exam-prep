@@ -19,7 +19,7 @@ python3 quiz-site/build_static.py --out /tmp/site && python3 -m http.server 8766
 - `../00-mso-foundations-notes.md`: the M1 mini set (F1–F10)
 - `sets/`: **every `.md` file in this folder** (Sets E–H, the Must-Remember drill, and anything you add)
 
-- `sets/professional/`: every `.md` file for the CCDV-P track (Mock exam 1 and the Must-Remember drill)
+- `sets/professional/`: every `.md` file for the CCDV-P track (Mock exams 1 to 3 and the Must-Remember drill)
 
 Each source has a `track` (`F` or `P`). The `tracks` block in the config sets the name, the notice, the random mock and the "Coming soon" cards of each track.
 

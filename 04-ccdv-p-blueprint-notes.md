@@ -37,7 +37,7 @@ The section "Lesson checklist" has all 47 lessons on the prep page.
 | Prerequisite | None. CCDV-F is recommended |
 | Retake wait | 14 days, then 30 days, then 90 days. Maximum 4 attempts in 12 months |
 
-| Domain | Weight | Questions in mock 1 |
+| Domain | Weight | Questions in each mock exam |
 |---|:-:|:-:|
 | D1 Advanced Agent Architecture and Orchestration | 17% | 12 |
 | D2 Production Integration, Reliability, and Knowledge Grounding | 20% | 14 |
