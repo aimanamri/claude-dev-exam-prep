@@ -203,7 +203,7 @@ The section "Lesson checklist" has all 47 lessons on the prep page.
 **Facts: web search and citations**
 - Web search is a **server tool**. You add one entry to `tools`, and you do not write a handler. Each search has a price in addition to the tokens.
 - `allowed_domains` limits the results. Write `example.com`, not `https://example.com`. Subdomains are included.
-- With `web_search_20260209` or later on Claude 4.6 or later, code filters the results before they enter the context (dynamic filtering). This does not return citations at this time. If you show the answer to users, you must show citations. Set `allowed_callers: ["direct"]` to get them.
+- With `web_search_20260209` or later on Claude 4.6 or later, code filters the results before they enter the context (dynamic filtering). If you show the answer to users, you must show citations. The sources do not agree here: the lesson says that dynamic filtering does not return citations at this time, but the [API documentation](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool) says that citations are always on. Check your own response. If it has no citations, set `allowed_callers: ["direct"]`.
 - The answer can have many text blocks. Join all of them.
 - For your own content, send `search_result` blocks in a tool result or in a user message. Set `citations.enabled` to `true`. It is off by default, and all search results in one request must have the same setting.
 - To reduce hallucinations: permit "I do not know", get exact quotes first for long documents, and remove each claim that has no quote.
@@ -359,7 +359,7 @@ The section "Lesson checklist" has all 47 lessons on the prep page.
 **Facts**
 - Measure the cost for each **completed task**, not for each token. A cheap model that needs three attempts can cost more.
 - First use the savings that do not decrease quality: caching, less useless context, and batches. Then change the model or the effort, with an eval.
-- In Anthropic's tests, prompt caching was usually the largest lever. A read costs 0.1× the input price. A 5-minute write costs 1.25×.
+- In Anthropic's tests, prompt caching was usually the largest lever. A read costs 0.1× the input price on most models. It costs 0.05× on Opus 5.5 and 5.6 and Sonnet 5.5 and 5.6, and 0.025× on Fable 5.1 and 5.2 ([prices](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), read on 2026-12-28). A 5-minute write costs 1.25×.
 - Prompt order for caching: tools, static system prompt, project context, session context, messages.
 - The cache belongs to one model. If you change the model in the middle of a session, you pay for the full prefix again. Give the other task to a subagent with a different model.
 - **Cascade:** a cheap model first, and a strong model only when a check fails.

@@ -203,7 +203,7 @@ Short and phone-friendly. Read one block per stop.
 
 **Cost**
 - Log **tokens, latency, errors** on every call
-- Cache write **1.25×** (5 m) / **2×** (1 h), read **0.1×**
+- Cache write **1.25×** (5 m) / **2×** (1 h), read **0.1×** (newest models less: Opus/Sonnet 5.5+ 0.05×, Fable 5.1+ 0.025×)
 - Batch (~50% off) + cache **stack** for scheduled jobs
 - Multi-agent ≈ **15× tokens**; only for **parallel, independent** work, never coupled coding
 - Big lead model, small workers

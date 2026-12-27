@@ -34,17 +34,18 @@ TOOLS = [
 - Each search adds a `web_search_tool_result` block with the title and URL of each result.
 - If `stop_reason` is `pause_turn`, the turn is not finished. Append the response as an `assistant` message, keep the same tools, and send again.
 
-**Dynamic filtering or citations: select one**
+**Dynamic filtering or direct calls**
 
 | | Dynamic filtering | Direct calls |
 |---|---|---|
 | Default | On, for Claude 4.6 and later with version `20260209` and later | Off |
 | How | Claude runs code that keeps only the relevant results | All results go into the context |
 | Tokens | Fewer | More |
-| Citations | Not returned at this time | Returned |
+| Citations | The lesson: not returned at this time. The API documentation: always on | Returned |
 
 - A list of pages that the search found does **not** show which page supports which statement. Citations do.
-- If you show the answer to users, you must show the citations. Thus, set `allowed_callers` to `["direct"]`.
+- If you show the answer to users, you must show the citations. Check your own response. If it has no citations, set `allowed_callers` to `["direct"]`.
+- **The sources do not agree** (read on 2026-12-28). The lesson tells you to select filtering or citations. The [API documentation](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool) says that citations are always on for web search. I did not test this with the API.
 
 **Limits**
 - You pay for each search, plus the tokens.
@@ -124,7 +125,7 @@ claude -p "Release version $GIT_SHA to staging, then call status. If the 5xx rat
 1. No. It is a server tool.
 2. All three, joined.
 3. The response content as an `assistant` message, with the same tools.
-4. Dynamic filtering is on. Set `allowed_callers` to `["direct"]`.
+4. The lesson's answer: dynamic filtering is on. Set `allowed_callers` to `["direct"]`. The API documentation says that citations are always on, so check your own response.
 5. A domain without `https://`, for example `ontario.ca`.
 6. Read-only steps that need judgment, for example triage of a failed build.
 7. A permission rule sees the server and tool names, not the arguments.

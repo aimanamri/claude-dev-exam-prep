@@ -100,6 +100,7 @@ def run_all(response) -> dict:
 | Cache write, 1 hour (`"ttl": "1h"`) | 2 × |
 | Minimum prefix | 1,024 tokens. A shorter prefix is not cached, and there is **no error** |
 
+- Other models can have a different read price: 0.05× on Opus 5.5 and 5.6 and Sonnet 5.5 and 5.6, and 0.025× on Fable 5.1 and 5.2 ([prices](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), read on 2026-12-28).
 - Each use renews the 5 minutes.
 - A change to any tool definition makes the full cache invalid.
 - With caching, total input = `input_tokens` + `cache_read_input_tokens` + `cache_creation_input_tokens`.
