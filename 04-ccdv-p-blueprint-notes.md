@@ -12,7 +12,18 @@ These notes follow the official **CCDV-P exam guide, version 1.0, effective Nove
 - **The guide says:** the skills that the exam measures.
 - **Facts:** details from the official documentation, articles and prep lessons. The guide does not promise that these details are in the exam. Beta headers and limits can change.
 
-The last section has a checklist of all 47 lessons on the prep page.
+The section "Lesson checklist" has all 47 lessons on the prep page.
+
+**Notes for each module of the prep page:**
+
+- [[claude-dev-exam-prep/ccdv-p-modules/d1-agent-architecture|D1 notes: Agent architecture]]: 12 lessons: subagents, tool use, managed agents, context, skills and plugins.
+- [[claude-dev-exam-prep/ccdv-p-modules/d2-production-integration|D2 notes: Production integration]]: 2 lessons: web search with citations, and Claude in the CI/CD pipeline.
+- [[claude-dev-exam-prep/ccdv-p-modules/d3-observability|D3 notes: Observability]]: 3 lessons: records and retention, control bands, and spend.
+- [[claude-dev-exam-prep/ccdv-p-modules/d4-incident-response|D4 notes: Incident response]]: 4 lessons: alert triage, escalations, and internal and customer postmortems.
+- [[claude-dev-exam-prep/ccdv-p-modules/d5-evaluation|D5 notes: Evaluation]]: 3 lessons: tool definitions, evals in CI, and drift in production.
+- [[claude-dev-exam-prep/ccdv-p-modules/d6-cost-latency|D6 notes: Cost and latency]]: 6 lessons: streaming, parallel tools, caching, model choice, thinking and effort.
+- [[claude-dev-exam-prep/ccdv-p-modules/d7-guardrails-security|D7 notes: Guardrails and security]]: 9 lessons: MCP, hooks, approval gates, permission modes, connectors and Claude Tag.
+- [[claude-dev-exam-prep/ccdv-p-modules/d8-fleet-operations|D8 notes: Fleet operations]]: 8 lessons: parallel sessions, feedback loops, PR review, schedules and governance.
 
 ## Exam facts
 
@@ -530,7 +541,7 @@ The last section has a checklist of all 47 lessons on the prep page.
 
 ## Lesson checklist: all 47 lessons on the prep page
 
-The prep page has 47 lessons in 8 courses. Your progress counts only on the [prep page](https://anthropic-partners.skilljar.com/path/claude-certified-developer-professional) (sign-in necessary). The links below open public lessons with the same titles on Claude Academy. I used the public lessons for these notes. The text on the prep page can be different.
+The prep page has 46 lessons in 8 courses, and a link to 1 more public lesson ("Evals in production"). Your progress counts only on the [prep page](https://anthropic-partners.skilljar.com/path/claude-certified-developer-professional) (sign-in necessary). The links below open public lessons with the same titles on Claude Academy. I used the public lessons for these notes. I compared one lesson ("Designing effective subagents"), and the text was the same on the prep page. The other lessons can be different.
 
 **D1 Architecture**
 
@@ -545,7 +556,7 @@ The prep page has 47 lessons in 8 courses. Your progress counts only on the [pre
 - [ ] [Plugins](https://academy.claude.com/courses/claude-code-in-action/plugins)
 - [ ] [Skills as institutional knowledge](https://academy.claude.com/courses/ai-native-sdlc-playbook/skills-as-institutional-knowledge)
 - [ ] [Context management](https://academy.claude.com/courses/claude-platform-101/context-management)
-- [ ] How context affects Claude's performance and cost (I found no public page with this title. Read it on the prep page. The facts on context in D1 and D6 cover the same subject.)
+- [ ] How context affects Claude's performance and cost (I found no public page with this title. Read it on the prep page, or read the summary in the [[claude-dev-exam-prep/ccdv-p-modules/d1-agent-architecture|D1 module notes]].)
 
 **D2 Integration**
 
